@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Cartz - Login</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: url('https://t4.ftcdn.net/jpg/04/86/86/03/360_F_486860394_14SAbHMAIRGuWZwqgqc09LvaiVaMIdqM.jpg') no-repeat center center fixed;
+  background-size: cover;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* overlay */
+body::before {
+  content: "";
+  position: absolute;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+}
+
+/* header */
+header {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(45deg,#ff4b5c,#ff7a7a);
+  padding: 15px;
+  text-align: center;
+  color: white;
+}
+
+/* card */
+.login-container {
+  position: relative;
+  background: white;
+  padding: 35px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 400px;
+  z-index: 1;
+  text-align: center;
+}
+
+.login-container h2 {
+  color: #ff4b5c;
+}
+
+.login-container input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+}
+
+.login-container button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 20px;
+  border-radius: 20px;
+  border: none;
+  background: #ff4b5c;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login-container button:hover {
+  background: #ff7a7a;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Quick Cartz</h1>
+</header>
+
+<div class="login-container">
+  <h2>Login 🍔</h2>
+
+  <form id="login-form">
+    <input type="text" id="username" placeholder="Username or Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+</div>
+
+<script>
+document.getElementById("login-form").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  const users = JSON.parse(localStorage.getItem("users")) || [];
+
+  const user = users.find(u =>
+    (u.username === username || u.email === username) &&
+    u.password === password
+  );
+
+  if(user){
+    alert("Welcome " + user.username + " 🎉");
+
+    // ✅ VERY IMPORTANT FIX
+    localStorage.setItem("currentUser", JSON.stringify({
+      username: user.username,
+      email: user.email
+    }));
+
+    localStorage.setItem("loggedIn", "true");
+
+    // redirect
+    window.location.href = "index.html";
+
+  } else {
+    alert("Invalid credentials ❌");
+  }
+});
+</script>
+
+</body>
+</html>

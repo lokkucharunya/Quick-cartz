@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Cartz</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+  padding-bottom: 80px;
+}
+
+header {
+  background-color: #ff4b5c;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  border-radius: 0 0 20px 20px;
+}
+
+.search-bar {
+  margin-top: 10px;
+  padding: 10px;
+  width: 60%;
+  border-radius: 20px;
+  border: none;
+}
+
+.food-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+.food-card {
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.food-card:hover {
+  transform: scale(1.03);
+}
+
+.food-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.food-content {
+  padding: 12px;
+}
+
+.food-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.food-extra {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #777;
+  margin: 5px 0;
+}
+
+.food-price {
+  color: #ff4b5c;
+  font-weight: bold;
+}
+
+.order-btn, .wishlist-btn {
+  width: 48%;
+  margin-top: 8px;
+  border: none;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.order-btn {
+  background: #ff4b5c;
+  color: white;
+}
+
+.wishlist-btn {
+  background: #ff4081;
+  color: white;
+}
+
+#cart-container {
+  display: none;
+  position: fixed;
+  top: 70px;
+  left: 10px;
+  right: 10px;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  max-width: 350px;
+  margin: auto;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+#cart-items {
+  list-style: none;
+  padding: 0;
+}
+
+#cart-items li {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.cart-img {
+  width: 60px;
+  border-radius: 10px;
+}
+
+.qty-btn {
+  margin: 3px;
+  padding: 3px 8px;
+  border: none;
+  background: #ddd;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.remove-btn {
+  margin-top: 5px;
+  background: red;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#total {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+#checkout-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#close-cart {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px;
+  background: #ff4b5c;
+  color: white;
+  border: none;
+  border-radius: 10px;
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Quick Cartz</h1>
+  <input type="text" placeholder="Search food..." class="search-bar" id="search">
+</header>
+
+<section class="food-container" id="food-list"></section>
+
+<div id="cart-container">
+  <h3>Your Cart 🛒</h3>
+  <ul id="cart-items"></ul>
+  <p id="total"></p>
+  <button id="checkout-btn">Proceed to Checkout</button>
+  <button id="close-cart">Close</button>
+</div>
+
+<footer>
+  <button id="home-btn">🏠 Home</button>
+  <button id="cart-btn">🛒 Cart</button>
+  <button id="wishlist-btn">❤️ Wishlist</button>
+  <button id="profile-btn">👤 Profile</button>
+</footer>
+
+<script>
+let products = [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+// 🔔 Toast
+function showToast(msg) {
+  let t = document.createElement("div");
+  t.innerText = msg;
+  t.style = "position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;z-index:999;";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// 🛒 Cart Count
+function updateCartCount() {
+  let count = cart.reduce((s, i) => s + (i.qty || 1), 0);
+  document.getElementById("cart-btn").innerText = `🛒 Cart (${count})`;
+}
+
+// Fetch
+async function fetchProducts() {
+  const res = await fetch("http://localhost:3000/products");
+  products = await res.json();
+  renderProducts();
+}
+
+// Render
+function renderProducts(list = products) {
+  const c = document.getElementById("food-list");
+  c.innerHTML = "";
+
+  list.forEach(p => {
+    let card = document.createElement("div");
+    card.className = "food-card";
+
+    card.innerHTML = `
+      <img src="${p.img || 'https://via.placeholder.com/150'}">
+      <div class="food-content">
+        <div class="food-title">${p.name || "Unknown"}</div>
+        <div class="food-extra">
+          <span>🍽 ${p.location || "Local Kitchen"}</span>
+          <span>⏱ ${p.deliveryTime || "20 mins"}</span>
+        </div>
+        <div class="food-price">₹${p.price || 0}</div>
+        ${p.discount ? `<div style="color:green;font-size:12px;">${p.discount}</div>` : ""}
+        <button class="order-btn">Add to Cart</button>
+        <button class="wishlist-btn">❤️ Wishlist</button>
+      </div>
+    `;
+
+    card.querySelector(".order-btn").onclick = e => {
+      e.stopPropagation();
+      let ex = cart.find(i => i.name === p.name);
+      if (ex) ex.qty++;
+      else cart.push({ ...p, qty: 1 });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartCount();
+      showToast("Added to cart ✅");
+    };
+
+    card.querySelector(".wishlist-btn").onclick = e => {
+      e.stopPropagation();
+      if (!wishlist.find(i => i.name === p.name)) {
+        wishlist.push(p);
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+        showToast("Added to wishlist ❤️");
+      } else showToast("Already in wishlist ⚠️");
+    };
+
+    card.onclick = () => {
+      localStorage.setItem("selectedProduct", JSON.stringify(p));
+      window.location.href = "product.html";
+    };
+
+    c.appendChild(card);
+  });
+}
+
+// Search
+document.getElementById("search").oninput = function() {
+  let v = this.value.toLowerCase();
+  renderProducts(products.filter(p =>
+    p.name.toLowerCase().includes(v) ||
+    (p.restaurant && p.restaurant.toLowerCase().includes(v))
+  ));
+};
+
+// Cart Render
+function renderCart() {
+  let l = document.getElementById("cart-items");
+  l.innerHTML = "";
+  let total = 0;
+
+  if (!cart.length) return l.innerHTML = "<li>Empty cart</li>";
+
+  cart.forEach((i, idx) => {
+    let q = i.qty || 1;
+    total += i.price * q;
+
+    let li = document.createElement("li");
+    li.innerHTML = `
+      <img src="${i.img}" class="cart-img"><br>
+      <strong>${i.name}</strong><br>
+      ₹${i.price} x ${q}<br>
+      <button onclick="decreaseQty(${idx})">➖</button>
+      <button onclick="increaseQty(${idx})">➕</button><br>
+      <button onclick="removeItem(${idx})">Remove</button>
+    `;
+    l.appendChild(li);
+  });
+
+  document.getElementById("total").innerText = "Total: ₹" + total;
+}
+
+function increaseQty(i){cart[i].qty++;localStorage.setItem("cart",JSON.stringify(cart));renderCart();updateCartCount();}
+function decreaseQty(i){cart[i].qty>1?cart[i].qty--:cart.splice(i,1);localStorage.setItem("cart",JSON.stringify(cart));renderCart();updateCartCount();}
+function removeItem(i){cart.splice(i,1);localStorage.setItem("cart",JSON.stringify(cart));renderCart();updateCartCount();}
+
+// UI Actions
+document.getElementById("cart-btn").onclick=()=>{renderCart();document.getElementById("cart-container").style.display="block";}
+document.getElementById("close-cart").onclick=()=>{document.getElementById("cart-container").style.display="none";}
+
+document.getElementById("checkout-btn").onclick=()=>{
+  if(!cart.length) return showToast("Cart is empty!");
+  window.location.href="checkout.html";
+};
+
+document.getElementById("profile-btn").onclick=()=>{
+  let u=JSON.parse(localStorage.getItem("currentUser"));
+  window.location.href=u?"profile.html":"login.html";
+};
+
+document.getElementById("wishlist-btn").onclick=()=>window.location.href="wishlist.html";
+
+// Init
+window.onload=()=>{fetchProducts();updateCartCount();}
+</script>
+
+</body>
+</html>

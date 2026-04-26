@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UPI Payment</title>
+<style>
+body { font-family: Arial; text-align:center; padding:50px; }
+img { width:200px; }
+button {
+  margin-top:20px;
+  padding:10px 20px;
+  background:#ff4b5c;
+  color:white;
+  border:none;
+  border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<h2>Scan & Pay</h2>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay">
+
+<p>After payment click below</p>
+
+<button onclick="done()">Payment Done</button>
+
+<script>
+function done() {
+  alert("Payment successful ✅");
+  window.location.href = "profile.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Cartz - Checkout</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial,sans-serif;
+  background:#f3f4f6;
+  padding:20px;
+}
+
+h1 {
+  color:#ff4b5c;
+  text-align:center;
+}
+
+/* 🛒 CART CARD */
+.cart-item {
+  display:flex;
+  align-items:center;
+  background:white;
+  margin-bottom:12px;
+  padding:12px;
+  border-radius:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.cart-item img {
+  width:70px;
+  height:70px;
+  border-radius:12px;
+  margin-right:10px;
+  object-fit:cover;
+}
+
+/* 🧾 FORM */
+form {
+  background:white;
+  padding:18px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+  margin-top:20px;
+}
+
+form input, form select {
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+form button {
+  width:100%;
+  padding:12px;
+  background:linear-gradient(45deg,#ff4b5c,#ff7a8a);
+  color:white;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+/* 💰 TOTAL */
+.total-price {
+  text-align:right;
+  font-weight:bold;
+  margin-top:10px;
+  font-size:18px;
+}
+
+/* 📍 LOCATION BUTTON */
+.loc-btn {
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border:none;
+  background:#28a745;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Checkout 🛒</h1>
+
+<div id="cart-container"></div>
+<div class="total-price" id="total-price"></div>
+
+<form id="checkout-form">
+  <h3>Delivery Details</h3>
+
+  <input type="text" id="full-name" placeholder="Full Name" required>
+
+  <input type="text" id="address" placeholder="Delivery Address" required>
+  <button type="button" class="loc-btn" id="loc-btn">Use Current Location 📍</button>
+
+  <input type="tel" id="phone" placeholder="Phone Number" required>
+
+  <h3>Payment Method</h3>
+  <select id="payment-method" required>
+    <option value="">Select Payment Method</option>
+    <option value="Credit Card">Credit Card</option>
+    <option value="Debit Card">Debit Card</option>
+    <option value="UPI">UPI</option>
+    <option value="Cash on Delivery">Cash on Delivery</option>
+  </select>
+
+  <button type="submit">Place Order</button>
+</form>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+const cartContainer = document.getElementById("cart-container");
+const totalPriceEl = document.getElementById("total-price");
+
+// 🔔 TOAST
+function showToast(msg) {
+  let t = document.createElement("div");
+  t.innerText = msg;
+  t.style = "position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// 📍 LOCATION
+document.getElementById("loc-btn").onclick = function() {
+  const btn = this;
+  btn.innerText = "Getting location...";
+  btn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      document.getElementById("address").value =
+        `Lat: ${pos.coords.latitude}, Lon: ${pos.coords.longitude}`;
+      showToast("Location added 📍");
+
+      btn.innerText = "Use Current Location 📍";
+      btn.disabled = false;
+    },
+    () => {
+      showToast("Permission denied ❌");
+      btn.innerText = "Use Current Location 📍";
+      btn.disabled = false;
+    }
+  );
+};
+
+// 🛒 RENDER CART
+function renderCart() {
+  cartContainer.innerHTML = "";
+
+  if (!cart.length) {
+    cartContainer.innerHTML = "<p>Your cart is empty.</p>";
+    return;
+  }
+
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * (item.qty || 1);
+
+    let div = document.createElement("div");
+    div.className = "cart-item";
+
+    div.innerHTML = `
+      <img src="${item.img}">
+      <div>
+        <p><strong>${item.name}</strong></p>
+        <p>₹${item.price} x ${item.qty || 1}</p>
+        <p>🍽 ${item.restaurant || "Local Kitchen"}</p>
+        <p>⏱ ${item.deliveryTime || "20 mins"}</p>
+      </div>
+    `;
+
+    cartContainer.appendChild(div);
+  });
+
+  totalPriceEl.innerText = "Total: ₹" + total;
+}
+
+renderCart();
+
+// ✅ PLACE ORDER
+document.getElementById("checkout-form").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (!cart.length) {
+    showToast("Cart is empty!");
+    return;
+  }
+
+  const name = document.getElementById("full-name").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const payment = document.getElementById("payment-method").value;
+
+  if (!name || !address || !phone || !payment) {
+    showToast("Fill all details!");
+    return;
+  }
+
+  let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  if (!currentUser) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  cart.forEach(item => {
+    orders.push({
+      name: item.name,
+      price: item.price,
+      qty: item.qty || 1,
+      img: item.img, // ✅ FIXED (VERY IMPORTANT)
+      restaurant: item.restaurant || "Local Kitchen",
+      deliveryTime: item.deliveryTime || "20 mins",
+      deliveryDetails: { name, address, phone },
+      paymentMethod: payment,
+      status: "Preparing",
+      date: new Date().toLocaleString()
+    });
+  });
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+  localStorage.removeItem("cart");
+
+  if (payment === "UPI") {
+    window.location.href = "payment.html";
+  } else {
+    showToast("Order placed successfully ✅");
+    setTimeout(() => window.location.href = "profile.html", 1500);
+  }
+});
+</script>
+
+</body>
+</html>

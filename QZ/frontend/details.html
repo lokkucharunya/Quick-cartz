@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burger Prime - Quick Cartz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* 🎨 THEME & BACKGROUND */
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff4b5c, #ff7a7a);
+            background-attachment: fixed;
+            color: #333;
+        }
+
+        /* 🔙 BACK BUTTON & HEADER */
+        .header-nav {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: white;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+        }
+
+        /* 🏰 RESTAURANT CARD (GLASS) */
+        .res-info-card {
+            background: rgba(255, 255, 255, 0.9);
+            margin: 0 20px 20px;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .res-info-card h1 { margin: 0; color: #ff4b5c; }
+        .res-info-card p { margin: 5px 0; color: #666; font-size: 14px; }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btns button {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* 📸 GALLERY GRID */
+        .gallery {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            padding: 0 20px 20px;
+        }
+
+        .gallery img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        /* 🥗 MENU SECTION (TWO-COLUMN) */
+        .menu-section {
+            background: white;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            display: flex;
+            min-height: 500px;
+        }
+
+        .sidebar {
+            width: 30%;
+            border-right: 1px solid #f0f0f0;
+            padding: 20px 0;
+        }
+
+        .category-link {
+            display: block;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #555;
+            font-weight: 600;
+            font-size: 13px;
+            border-left: 4px solid transparent;
+        }
+
+        .category-link.active {
+            color: #ff4b5c;
+            background: #fff5f6;
+            border-left-color: #ff4b5c;
+        }
+
+        .menu-list {
+            width: 70%;
+            padding: 20px;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f9f9f9;
+        }
+
+        .item-detail h4 { margin: 0; font-size: 15px; }
+        .item-detail span { color: #ff4b5c; font-weight: bold; }
+
+        .add-btn {
+            background: white;
+            border: 1px solid #ff4b5c;
+            color: #ff4b5c;
+            padding: 5px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .add-btn:hover { background: #ff4b5c; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="header-nav">
+        <a href="index.html" class="back-btn">←</a>
+        <span>Restaurant Details</span>
+    </div>
+
+    <div class="res-info-card">
+        <h1>Burger Prime</h1>
+        <p>Burger, Pizza, Fast Food</p>
+        <p>📍 Guntur, Andhra Pradesh</p>
+        <div class="action-btns">
+            <button>Direction</button>
+            <button>Share</button>
+            <button>Reviews</button>
+        </div>
+    </div>
+
+    <div class="gallery">
+        <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500" alt="Burger">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" style="height:85px;">
+            <div style="background:#333; color:white; height:85px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-size:12px;">+12 Photos</div>
+        </div>
+    </div>
+
+    <div class="menu-section">
+        <div class="sidebar">
+            <a href="#" class="category-link active">Crispy Burgers (4)</a>
+            <a href="#" class="category-link">Veg Pizzas (8)</a>
+            <a href="#" class="category-link">Sides & Fries</a>
+            <a href="#" class="category-link">Beverages</a>
+        </div>
+
+        <div class="menu-list">
+            <h3 style="margin-top:0;">Crispy Burgers</h3>
+            
+            <div class="food-item">
+                <div class="item-detail">
+                    <h4>Classic Veg Burger</h4>
+                    <span>₹89</span>
+                </div>
+                <button class="add-btn">ADD</button>
+            </div>
+
+            <div class="food-item">
+                <div class="item-detail">
+                    <h4>Paneer Zinger Burger</h4>
+                    <span>₹149</span>
+                </div>
+                <button class="add-btn">ADD</button>
+            </div>
+
+            <div class="food-item">
+                <div class="item-detail">
+                    <h4>Cheese Lava Burger</h4>
+                    <span>₹179</span>
+                </div>
+                <button class="add-btn">ADD</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple Add to Cart logic for this page
+        document.querySelectorAll('.add-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const name = button.parentElement.querySelector('h4').innerText;
+                alert(name + " added to your cart!");
+            });
+        });
+    </script>
+</body>
+</html>

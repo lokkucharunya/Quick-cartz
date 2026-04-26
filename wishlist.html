@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Cartz - Wishlist</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f9f9f9;
+}
+
+header {
+  background-color: #ff4b5c;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-radius: 0 0 20px 20px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.wishlist-container {
+  padding: 20px;
+}
+
+.wishlist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  margin-bottom: 15px;
+  padding: 10px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.wishlist-item img {
+  width: 80px;
+  border-radius: 10px;
+}
+
+.item-info {
+  flex: 1;
+  margin-left: 15px;
+}
+
+.item-info h4 {
+  margin: 0 0 5px 0;
+  color: #ff4b5c;
+}
+
+.item-info p {
+  margin: 2px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.item-actions button {
+  margin-left: 5px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.add-cart-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.remove-btn {
+  background-color: red;
+  color: white;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Wishlist ❤️</h1>
+</header>
+
+<div class="wishlist-container" id="wishlist-container">
+  <!-- Wishlist items will appear here -->
+</div>
+
+<script>
+// Load wishlist
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+const container = document.getElementById("wishlist-container");
+
+function renderWishlist() {
+  container.innerHTML = "";
+
+  if (!wishlist.length) {
+    container.innerHTML = "<p>Your wishlist is empty.</p>";
+    return;
+  }
+
+  wishlist.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.className = "wishlist-item";
+
+    div.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <div class="item-info">
+        <h4>${item.name}</h4>
+        <p>₹${item.price}</p>
+        <p>🍽 ${item.restaurant}</p>
+        <p>⏱ ${item.deliveryTime}</p>
+      </div>
+      <div class="item-actions">
+        <button class="add-cart-btn">Add to Cart</button>
+        <button class="remove-btn">Remove</button>
+      </div>
+    `;
+
+    // Add to cart
+    div.querySelector(".add-cart-btn").onclick = () => {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      let existing = cart.find(i => i.name === item.name);
+
+      if (existing) {
+        existing.qty = (existing.qty || 1) + 1;
+      } else {
+        cart.push({...item, qty: 1});
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${item.name} added to cart ✅`);
+    };
+
+    // Remove from wishlist
+    div.querySelector(".remove-btn").onclick = () => {
+      wishlist.splice(index, 1);
+      localStorage.setItem("wishlist", JSON.stringify(wishlist));
+      renderWishlist();
+    };
+
+    container.appendChild(div);
+  });
+}
+
+renderWishlist();
+</script>
+
+</body>
+</html>
